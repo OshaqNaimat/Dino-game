@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dino game</title>
+  <style>
+    .game {
+      width: 800px;
+      height: 500px;
+      position: relative;
+      margin: auto;
+      background: linear-gradient(rgb(218, 16, 16), rgb(16, 7, 7));
+      overflow: hidden;
+    }
+
+    .score {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      color: white;
+      font-size: 1.5rem;
+      font-family: Arial, sans-serif;
+    }
+
+    .dino {
+      position: absolute;
+      bottom: 2px;
+      left: 50px;
+      object-fit: contain;      
+    }
+    
+    .sonic {
+      width: 60px;
+      height: 60px;
+    }
+    
+    .jump {
+      animation: jump 0.4s ease-out;
+    }
+
+    .cacts {
+      position: absolute;
+      bottom: 0;
+      left: 10px;
+      object-fit: contain; 
+      animation: cactus 2s linear infinite;
+    }
+   
+    @keyframes jump {
+      0% { transform: translateY(0); }
+      75% { transform: translateY(-190px); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes cactus {
+      from { left: 800px; }
+      to { left: -50px; }
+    }
+
+    
+    #popup {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+
+    #popup .popup-content {
+      background: white;
+      color: black;
+      padding: 20px 40px;
+      border-radius: 12px;
+      font-size: 2rem;
+      font-family: Arial, sans-serif;
+      animation: springy 0.6s ease-out;
+    }
+
+    @keyframes springy {
+      0% { transform: scale(0.5); }
+      60% { transform: scale(1.2); }
+      80% { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <div class="score">Score: 0</div>
+    <div class="dino">
+      <img class="sonic" src="https://i.pinimg.com/originals/3c/d9/c4/3cd9c417e306464378e1011577f4b68f.gif" alt="">
+    </div>
+    <img class="cacts plant1" src="https://cdn-icons-png.flaticon.com/256/5166/5166996.png" width="50px" alt="">
+  </div>
+
+  <div id="popup">
+    <div class="popup-content"> Game Over! Press Space to Restart</div>
+  </div>
+
+  <script>
+    let dino = document.querySelector('.dino');
+    let cactus = document.querySelector('.cacts');
+    let popup = document.getElementById('popup');
+    let popupContent = document.querySelector('.popup-content');
+    let scoreDisplay = document.querySelector('.score');
+
+    let gameRunning = true;
+    let score = 0;
+    let scoreTimer;
+
+    
+    window.addEventListener('keyup', (e) => {
+      if ((e.key === ' ' || e.key === 'ArrowUp') && gameRunning) {
+        dino.classList.add('jump');
+        setTimeout(() => {
+          dino.classList.remove('jump');
+        }, 400);
+      }
+    });
+
+    function isColliding(a, b) {
+      const rectA = a.getBoundingClientRect();
+      const rectB = b.getBoundingClientRect();
+      return !(
+        rectA.top > rectB.bottom ||
+        rectA.bottom < rectB.top ||
+        rectA.left > rectB.right ||
+        rectA.right < rectB.left
+      );
+    }
+
+    function checkCollision() {
+      if (gameRunning && isColliding(dino, cactus)) {
+        gameOver();
+      }
+      if (gameRunning) {
+        requestAnimationFrame(checkCollision);
+      }
+    }
+
+    function startScore() {
+      score = 0;
+      scoreTimer = setInterval(() => {
+        score++;
+        scoreDisplay.textContent = "Score: " + score;
+      }, 100);
+    }
+
+    function gameOver() {
+      gameRunning = false;
+      cactus.style.animationPlayState = 'paused';
+      clearInterval(scoreTimer);
+      popup.style.display = 'flex';
+      popupContent.style.animation = 'none';
+      popupContent.offsetHeight; // reset animation
+      popupContent.style.animation = 'springy 0.6s ease-out';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !gameRunning) {
+        popup.style.display = 'none';
+        cactus.style.animation = 'none';
+        cactus.offsetHeight; 
+        cactus.style.animation = 'cactus 2s linear infinite';
+        gameRunning = true;
+        startScore();
+        checkCollision();
+      }
+    });
+
+    startScore();
+    checkCollision();
+  </script>
+</body>
+</html>
